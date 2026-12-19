@@ -11,9 +11,6 @@ filter, move between months, and export a month to CSV.
 - **GitHub repository:** https://github.com/Bharathgowda45/expense-calculator-spring-angular
 - **GitHub Actions (CI):** https://github.com/Bharathgowda45/expense-calculator-spring-angular/actions
 - **CI workflow file:** https://github.com/Bharathgowda45/expense-calculator-spring-angular/blob/main/.github/workflows/ci.yml
-- **Render web service:** https://dashboard.render.com/web/srv-dciubq0u01pc73ajd2a0
-- **Render Blueprint:** https://dashboard.render.com/blueprint/exs-dciu9irtqb8s73aljf3g
-- **Neon database project:** https://console.neon.tech/app/projects/shy-cell-07059311/branches/br-autumn-night-bi2anbht
 
 > Deployed 19 December 2026 on free plans only: Render free web service
 > (Oregon, sleeps after inactivity — first request can take about a minute)
