@@ -8,8 +8,9 @@ filter, move between months, and export a month to CSV.
 
 - **Live app:** _TBD — add the Render URL here after deployment_
 - **Health check:** _TBD — `<live-url>/api/health`_
-- **GitHub repository:** _TBD_
-- **GitHub Actions (CI):** _TBD_
+- **GitHub repository:** https://github.com/Bharathgowda45/expense-calculator-spring-angular
+- **GitHub Actions (CI):** https://github.com/Bharathgowda45/expense-calculator-spring-angular/actions
+- **CI workflow file:** https://github.com/Bharathgowda45/expense-calculator-spring-angular/blob/main/.github/workflows/ci.yml
 - **Render web service / database / Blueprint:** _TBD_
 
 ## Stack
