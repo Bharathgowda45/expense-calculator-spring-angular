@@ -1,0 +1,171 @@
+<main class="page">
+  <header class="hero">
+    <div>
+      <h1>Expense Calculator</h1>
+      <p class="subtitle">Spring Boot + Angular · track spending in ₹</p>
+    </div>
+    <div class="month-nav">
+      <button type="button" (click)="changeMonth(-1)" aria-label="Previous month">‹</button>
+      <button type="button" class="month-label" (click)="goToCurrentMonth()" title="Go to current month">
+        {{ monthLabel() }}
+      </button>
+      <button type="button" (click)="changeMonth(1)" aria-label="Next month">›</button>
+    </div>
+  </header>
+
+  @if (error()) {
+    <p class="error" role="alert">{{ error() }}</p>
+  }
+
+  @if (summary(); as s) {
+    <section class="cards">
+      <article class="card">
+        <span class="card-label">Total spent</span>
+        <strong>{{ inr(s.total) }}</strong>
+        <span class="card-sub">{{ s.count }} expense{{ s.count === 1 ? '' : 's' }}</span>
+      </article>
+      <article class="card">
+        <span class="card-label">Monthly budget</span>
+        <strong>{{ inr(s.budget) }}</strong>
+        @if (s.budget !== null) {
+          <div class="progress" [class.over]="(s.remaining ?? 0) < 0">
+            <div class="progress-fill" [style.width.%]="budgetPercent()"></div>
+          </div>
+          <span class="card-sub">
+            @if ((s.remaining ?? 0) >= 0) {
+              {{ inr(s.remaining) }} remaining
+            } @else {
+              {{ inr(-(s.remaining ?? 0)) }} over budget
+            }
+          </span>
+        } @else {
+          <span class="card-sub">No budget set</span>
+        }
+        <form class="budget-form" (ngSubmit)="saveBudget()">
+          <input type="number" min="0" step="0.01" placeholder="Set budget ₹"
+                 [(ngModel)]="budgetInput" name="budget" />
+          <button type="submit">Save</button>
+        </form>
+      </article>
+      <article class="card">
+        <span class="card-label">Export</span>
+        <strong>{{ monthLabel() }}</strong>
+        <span class="card-sub">Download this month as CSV</span>
+        <button type="button" class="primary" (click)="exportCsv()">Export CSV</button>
+      </article>
+    </section>
+
+    <section class="panels">
+      <article class="panel">
+        <h2>By category</h2>
+        @if (s.byCategory.length === 0) {
+          <p class="empty">No expenses this month yet.</p>
+        }
+        @for (c of s.byCategory; track c.category) {
+          <div class="bar-row">
+            <span class="bar-label">{{ c.category }} <small>({{ c.count }})</small></span>
+            <div class="bar"><div class="bar-fill" [style.width]="barWidth(c.total, maxCategoryTotal())"></div></div>
+            <span class="bar-value">{{ inr(c.total) }}</span>
+          </div>
+        }
+      </article>
+      <article class="panel">
+        <h2>Day by day</h2>
+        @if (s.byDay.length === 0) {
+          <p class="empty">No daily spending to show.</p>
+        }
+        @for (d of s.byDay; track d.date) {
+          <div class="bar-row">
+            <span class="bar-label">{{ dayLabel(d.date) }}</span>
+            <div class="bar"><div class="bar-fill alt" [style.width]="barWidth(d.total, maxDayTotal())"></div></div>
+            <span class="bar-value">{{ inr(d.total) }}</span>
+          </div>
+        }
+      </article>
+    </section>
+  }
+
+  <section class="panel">
+    <h2>{{ editingId() === null ? 'Add expense' : 'Edit expense' }}</h2>
+    <form class="expense-form" (ngSubmit)="submit()">
+      <label>Title
+        <input type="text" required maxlength="120" placeholder="e.g. Groceries"
+               [(ngModel)]="form.title" name="title" />
+      </label>
+      <label>Amount (₹)
+        <input type="number" required min="0.01" step="0.01" placeholder="0.00"
+               [(ngModel)]="form.amount" name="amount" />
+      </label>
+      <label>Category
+        <select required [(ngModel)]="form.category" name="category">
+          @for (c of categories(); track c) {
+            <option [value]="c">{{ c }}</option>
+          }
+        </select>
+      </label>
+      <label>Date
+        <input type="date" required [(ngModel)]="form.date" name="date" />
+      </label>
+      <label>Payment method
+        <select required [(ngModel)]="form.paymentMethod" name="paymentMethod">
+          @for (p of paymentMethods(); track p) {
+            <option [value]="p">{{ p }}</option>
+          }
+        </select>
+      </label>
+      <label>Note
+        <input type="text" maxlength="500" placeholder="Optional"
+               [(ngModel)]="form.note" name="note" />
+      </label>
+      <div class="form-actions">
+        <button type="submit" class="primary">
+          {{ editingId() === null ? 'Add expense' : 'Save changes' }}
+        </button>
+        @if (editingId() !== null) {
+          <button type="button" (click)="cancelEdit()">Cancel</button>
+        }
+      </div>
+    </form>
+  </section>
+
+  <section class="panel">
+    <div class="list-head">
+      <h2>Expenses</h2>
+      <div class="filters">
+        <input type="search" placeholder="Search title or note…"
+               [(ngModel)]="search" name="search" (ngModelChange)="reload()" />
+        <select [(ngModel)]="filterCategory" name="filterCategory" (ngModelChange)="reload()">
+          <option value="">All categories</option>
+          @for (c of categories(); track c) {
+            <option [value]="c">{{ c }}</option>
+          }
+        </select>
+      </div>
+    </div>
+
+    @if (loading()) {
+      <p class="empty">Loading…</p>
+    } @else if (expenses().length === 0) {
+      <p class="empty">No expenses match. Add your first one above.</p>
+    } @else {
+      <ul class="expense-list">
+        @for (e of expenses(); track e.id) {
+          <li>
+            <div class="expense-main">
+              <strong>{{ e.title }}</strong>
+              <span class="meta">
+                {{ e.category }} · {{ dayLabel(e.date) }} · {{ e.paymentMethod }}
+                @if (e.note) { · {{ e.note }} }
+              </span>
+            </div>
+            <span class="amount">{{ inr(e.amount) }}</span>
+            <div class="row-actions">
+              <button type="button" (click)="edit(e)">Edit</button>
+              <button type="button" class="danger" (click)="remove(e)">Delete</button>
+            </div>
+          </li>
+        }
+      </ul>
+    }
+  </section>
+</main>
