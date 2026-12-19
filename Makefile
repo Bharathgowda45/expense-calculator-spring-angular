@@ -1,7 +1,7 @@
 .PHONY: install build test run frontend docker-build docker-up docker-down
 
 install:
-	./mvnw -B -q dependency:go-offline
+	sh ./mvnw -B -q dependency:go-offline
 	cd frontend && npm ci
 
 build:
@@ -9,14 +9,14 @@ build:
 	rm -rf src/main/resources/static
 	mkdir -p src/main/resources/static
 	cp -r frontend/dist/frontend/browser/. src/main/resources/static/
-	./mvnw -B -DskipTests package
+	sh ./mvnw -B -DskipTests package
 
 test:
-	./mvnw -B test
+	sh ./mvnw -B test
 	cd frontend && npm run build
 
 run:
-	./mvnw spring-boot:run
+	sh ./mvnw spring-boot:run
 
 frontend:
 	cd frontend && npm start

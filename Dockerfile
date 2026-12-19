@@ -12,10 +12,10 @@ FROM eclipse-temurin:21-jdk AS backend
 WORKDIR /build
 COPY .mvn/ .mvn/
 COPY mvnw pom.xml ./
-RUN ./mvnw -B -q dependency:go-offline || true
+RUN sh ./mvnw -B -q dependency:go-offline || true
 COPY src/ src/
 COPY --from=frontend /build/frontend/dist/frontend/browser/ src/main/resources/static/
-RUN ./mvnw -B -DskipTests package
+RUN sh ./mvnw -B -DskipTests package
 
 # ---- Stage 3: run ----
 FROM eclipse-temurin:21-jre-alpine
