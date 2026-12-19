@@ -6,12 +6,23 @@ filter, move between months, and export a month to CSV.
 
 ## Links
 
-- **Live app:** _TBD — add the Render URL here after deployment_
-- **Health check:** _TBD — `<live-url>/api/health`_
+- **Live app:** https://expense-calculator-spring-angular.onrender.com
+- **Health check:** https://expense-calculator-spring-angular.onrender.com/api/health
 - **GitHub repository:** https://github.com/Bharathgowda45/expense-calculator-spring-angular
 - **GitHub Actions (CI):** https://github.com/Bharathgowda45/expense-calculator-spring-angular/actions
 - **CI workflow file:** https://github.com/Bharathgowda45/expense-calculator-spring-angular/blob/main/.github/workflows/ci.yml
-- **Render web service / database / Blueprint:** _TBD_
+- **Render web service:** https://dashboard.render.com/web/srv-dciubq0u01pc73ajd2a0
+- **Render Blueprint:** https://dashboard.render.com/blueprint/exs-dciu9irtqb8s73aljf3g
+- **Neon database project:** https://console.neon.tech/app/projects/shy-cell-07059311/branches/br-autumn-night-bi2anbht
+
+> Deployed 19 December 2026 on free plans only: Render free web service
+> (Oregon, sleeps after inactivity — first request can take about a minute)
+> with a free Neon PostgreSQL database (Singapore, 0.5 GB, scales to zero).
+> Login is Basic Auth with username `admin`; the password is the
+> `APP_PASSWORD` value in the Render web service's **Environment** tab
+> (never commit it). `DATABASE_URL` in Render holds the Neon connection
+> string; if you reset the Neon role password in the Neon console, update
+> `DATABASE_URL` in Render to match.
 
 ## Stack
 
