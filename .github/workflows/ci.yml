@@ -19,7 +19,7 @@ jobs:
           cache: maven
 
       - name: Backend tests
-        run: ./mvnw -B test
+        run: sh ./mvnw -B test
 
       - name: Set up Node 24
         uses: actions/setup-node@v4
