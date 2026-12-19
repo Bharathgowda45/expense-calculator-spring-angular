@@ -1,7 +1,11 @@
 # Render Blueprint: https://render.com/docs/blueprint-spec
 # In Render: New > Blueprint > connect this GitHub repository.
-# Render creates the web service + PostgreSQL database and redeploys
-# automatically on every push to the main branch.
+#
+# Database: external free Neon PostgreSQL (Render allows only one active
+# free-tier database per account, and that slot is used by the Node version
+# of this app). Create a free project at https://neon.tech and set its
+# connection string as DATABASE_URL on the web service (Environment tab).
+# The app converts postgres:// DATABASE_URL to JDBC and honours PGSSLMODE.
 services:
   - type: web
     name: expense-calculator-spring-angular
@@ -10,10 +14,10 @@ services:
     healthCheckPath: /api/health
     autoDeploy: true
     envVars:
+      # Set manually in Render: Neon connection string
+      # (postgres://user:password@host/dbname). Never commit the real value.
       - key: DATABASE_URL
-        fromDatabase:
-          name: expense-calculator-spring-db
-          property: connectionString
+        sync: false
       - key: PGSSLMODE
         value: require
       - key: APP_USERNAME
@@ -22,9 +26,3 @@ services:
       # and use it as the login password (username: admin).
       - key: APP_PASSWORD
         generateValue: true
-
-databases:
-  - name: expense-calculator-spring-db
-    plan: free
-    databaseName: expense_calculator
-    user: expense
